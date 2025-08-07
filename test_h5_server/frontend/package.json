@@ -1,0 +1,21 @@
+{
+  "name": "h5-frontend",
+  "version": "1.0.0",
+  "description": "H5项目前端页面",
+  "main": "public/index.html",
+  "scripts": {
+    "start": "python -m http.server 8082 --directory public",
+    "serve": "live-server public --port=8082 --host=0.0.0.0",
+    "build": "echo 'Build completed' && exit 0",
+    "dev": "live-server public --port=8082 --host=0.0.0.0 --open=/index.html"
+  },
+  "keywords": ["html5", "frontend", "mobile", "responsive"],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+} 

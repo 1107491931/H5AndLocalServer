@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H5项目示例</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .status {
+            background: #e8f5e8;
+            color: #2d8f2d;
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        .info {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .button-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        .section-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .test-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 8px;
+            transition: all 0.3s;
+            min-width: 140px;
+        }
+        .test-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+        .test-btn.new-window {
+            background: #28a745;
+        }
+        .test-btn.new-window:hover {
+            background: #1e7e34;
+        }
+        .test-btn.external {
+            background: #fd7e14;
+        }
+        .test-btn.external:hover {
+            background: #e55a00;
+        }
+        .btn-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 H5项目部署成功！</h1>
+        <div class="status">✅ 服务器运行正常</div>
+        <div class="info">
+            <p>您的H5项目已成功部署到本地服务器</p>
+            <p>可以通过IP地址在局域网内访问</p>
+            <p id="current-url">当前访问地址：<span></span></p>
+        </div>
+
+        <!-- 页面跳转测试区域 -->
+        <div class="button-section">
+            <div class="section-title">📄 页面跳转测试</div>
+            
+            <!-- 当前页面打开 -->
+            <div style="margin-bottom: 20px;">
+                <button class="test-btn" onclick="openInCurrentPage('about.html')">
+                    📖 关于页面
+                </button>
+                <button class="test-btn" onclick="openInCurrentPage('contact.html')">
+                    📞 联系我们
+                </button>
+                <div class="btn-description">在当前页面打开</div>
+            </div>
+
+            <!-- 新窗口打开 -->
+            <div style="margin-bottom: 20px;">
+                <button class="test-btn new-window" onclick="openInNewWindow('about.html')">
+                    🔗 关于页面(新窗口)
+                </button>
+                <button class="test-btn new-window" onclick="openInNewWindow('contact.html')">
+                    🔗 联系我们(新窗口)
+                </button>
+                <div class="btn-description">在新窗口打开</div>
+            </div>
+
+            <!-- 外部链接测试 -->
+            <div style="margin-bottom: 20px;">
+                <button class="test-btn external" onclick="openExternal('https://www.baidu.com')">
+                    🌐 打开百度
+                </button>
+                <button class="test-btn external" onclick="openExternal('https://github.com')">
+                    🌐 打开GitHub
+                </button>
+                <div class="btn-description">打开外部网站</div>
+            </div>
+
+            <!-- 特殊功能测试 -->
+            <div>
+                <button class="test-btn" onclick="reloadPage()">
+                    🔄 刷新页面
+                </button>
+                <button class="test-btn" onclick="showAlert()">
+                    💬 显示弹窗
+                </button>
+                <button class="test-btn" onclick="goFullscreen()">
+                    📱 全屏模式
+                </button>
+                <div class="btn-description">特殊功能测试</div>
+            </div>
+        </div>
+
+        <!-- 访问信息 -->
+        <div class="button-section">
+            <div class="section-title">📊 访问信息</div>
+            <div style="text-align: left; max-width: 400px; margin: 0 auto;">
+                <p><strong>浏览器:</strong> <span id="browser-info"></span></p>
+                <p><strong>屏幕分辨率:</strong> <span id="screen-info"></span></p>
+                <p><strong>访问时间:</strong> <span id="visit-time"></span></p>
+                <p><strong>在线状态:</strong> <span id="online-status"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面跳转函数
+        function openInCurrentPage(url) {
+            window.location.href = url;
+        }
+
+        function openInNewWindow(url) {
+            window.open(url, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+        }
+
+        function openExternal(url) {
+            window.open(url, '_blank');
+        }
+
+        // 特殊功能
+        function reloadPage() {
+            window.location.reload();
+        }
+
+        function showAlert() {
+            alert('这是一个测试弹窗！\n当前时间：' + new Date().toLocaleString('zh-CN'));
+        }
+
+        function goFullscreen() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.webkitRequestFullscreen) {
+                document.documentElement.webkitRequestFullscreen();
+            } else if (document.documentElement.mozRequestFullScreen) {
+                document.documentElement.mozRequestFullScreen();
+            }
+        }
+
+        // 页面初始化
+        function initPage() {
+            // 显示当前访问地址
+            document.getElementById('current-url').querySelector('span').textContent = window.location.href;
+            
+            // 显示浏览器信息
+            document.getElementById('browser-info').textContent = navigator.userAgent.split(' ')[0];
+            
+            // 显示屏幕信息
+            document.getElementById('screen-info').textContent = 
+                screen.width + ' × ' + screen.height + ' (可用: ' + screen.availWidth + ' × ' + screen.availHeight + ')';
+            
+            // 显示访问时间
+            document.getElementById('visit-time').textContent = new Date().toLocaleString('zh-CN');
+            
+            // 显示在线状态
+            function updateOnlineStatus() {
+                const status = navigator.onLine ? '🟢 在线' : '🔴 离线';
+                document.getElementById('online-status').textContent = status;
+            }
+            
+            updateOnlineStatus();
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html> 
