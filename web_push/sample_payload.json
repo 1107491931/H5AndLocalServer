@@ -1,0 +1,39 @@
+{
+    "data": {
+        "messageId": "bc785b9e-83e8-464d-bca5-906b4396d8a6",
+        "serialNumber": null,
+        "safetyLevel": null,
+        "traceId": "010180371751955636DPRpJLYxDkI",
+        "videoEvent": "1751955634739",
+        "msg": {
+            "protectionVip": null,
+            "alarmId": null,
+            "safetyLevel": null,
+            "serialNumber": "278401d812d2ad68d66cf1e9c47b419a",
+            "alarmDelayTimeStamp": null,
+            "url": null,
+            "tenantId": "kiwibit",
+            "img": "https://a4x-staging-us-vip-pro.s3.amazonaws.com/device_video_slice/278401d812d2ad68d66cf1e9c47b419a/010180371751955636DPRpJLYxDkI/image.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20250708T062045Z&X-Amz-SignedHeaders=host&X-Amz-Expires=172800&X-Amz-Credential=AKIAQBFG53LBEX2DCL6R%2F20250708%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=f00dcceef114a77746c4af100c95ae5d553bf9e2e6c6f29240cc84a9237dd132",
+            "alarmDuration": null,
+            "userId": 1018037,
+            "alarmStatus": null,
+            "checkPushIntent": false,
+            "libraryId": null,
+            "node": "staging-us",
+            "supportMagicPix": false,
+            "homeId": null
+        },
+        "msgId": "null",
+        "type": 1,
+        "timestamp": 1751955645,
+        "voipUUID": null
+    },
+    "aps": {
+        "alert": {
+            "title": "喂鸟器2",
+            "body": "1Motion was detected by your camera (这是子标题哦"
+        },
+        "sound": "default",
+        "mutable-content": 1
+    }
+}

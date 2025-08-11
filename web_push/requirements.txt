@@ -1,0 +1,12 @@
+# APNs推送工具依赖包 - 统一版本
+# ======================================
+# 同时支持命令行工具和Web界面
+
+# 核心依赖
+cryptography>=42.0.0  # 需要42.0.0+支持not_valid_after_utc API
+httpx[http2]>=0.24.0  # HTTP/2支持和现代化API
+
+# Web界面依赖
+flask>=2.3.0
+flask-cors>=4.0.0
+werkzeug>=2.3.0 

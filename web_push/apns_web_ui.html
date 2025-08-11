@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<!-- 清除缓存标识: 2024-08-08-23:35:00 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APNs推送工具 - Web界面 v4.0 (确认无模板)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"], input[type="password"], input[type="file"], select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .json-editor {
+            height: 200px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .environment-toggle {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .env-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .env-option.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .env-option.production.active {
+            border-color: #e74c3c;
+            background: #e74c3c;
+        }
+
+        .priority-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .priority-option {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-size: 12px;
+        }
+
+        .priority-option.active {
+            border-color: #27ae60;
+            background: #27ae60;
+            color: white;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .result-output {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result-info {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #27ae60;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 APNs推送工具</h1>
+            <p>可视化界面，轻松配置和发送推送通知</p>
+        </div>
+
+        <div class="form-container">
+            <form id="pushForm">
+                <!-- 证书配置 -->
+                <div class="form-group">
+                    <label for="certFile">推送证书 (.p12文件) <span class="required">*</span></label>
+                    <input type="file" id="certFile" accept=".p12" required>
+                    <div class="file-info" id="certInfo"></div>
+                    <div class="help-text">选择你的.p12推送证书文件</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="certPassword">证书密码</label>
+                    <input type="password" id="certPassword" placeholder="输入证书密码（如果有）">
+                    <div class="help-text">如果证书有密码保护，请输入密码</div>
+                </div>
+
+                <!-- 推送目标 -->
+                <div class="form-group">
+                    <label for="deviceToken">设备Token <span class="required">*</span></label>
+                    <input type="text" id="deviceToken" placeholder="输入64位设备Token" required>
+                    <div class="help-text">从iOS应用获取的设备推送Token</div>
+                </div>
+
+                <!-- JSON负载编辑器 - 无模板按钮 -->
+                <div class="form-group">
+                    <label for="jsonPayload">推送内容 (JSON格式) <span class="required">*</span></label>
+                    <textarea id="jsonPayload" class="json-editor" placeholder="请输入JSON格式的推送数据，例如：
+{
+  &quot;aps&quot;: {
+    &quot;alert&quot;: {
+      &quot;title&quot;: &quot;推送标题&quot;,
+      &quot;body&quot;: &quot;推送内容&quot;
+    },
+    &quot;sound&quot;: &quot;default&quot;,
+    &quot;badge&quot;: 1
+  }
+}" required></textarea>
+                    <div class="help-text">推送内容，支持Apple APNs标准格式</div>
+                </div>
+
+                <!-- 高级选项 -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="collapseId">折叠ID (Collapse ID)</label>
+                        <input type="text" id="collapseId" placeholder="例如: news-sports">
+                        <div class="help-text">相同ID的推送会被合并</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>推送优先级</label>
+                        <div class="priority-options">
+                            <div class="priority-option" data-priority="1">
+                                <div><strong>1</strong></div>
+                                <div>低优先级</div>
+                            </div>
+                            <div class="priority-option" data-priority="5">
+                                <div><strong>5</strong></div>
+                                <div>中优先级</div>
+                            </div>
+                            <div class="priority-option active" data-priority="10">
+                                <div><strong>10</strong></div>
+                                <div>高优先级</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 环境选择 -->
+                <div class="form-group">
+                    <label>推送环境</label>
+                    <div class="environment-toggle">
+                        <div class="env-option active" data-env="development">
+                            <div><strong>🧪 开发环境</strong></div>
+                            <div>Sandbox</div>
+                        </div>
+                        <div class="env-option production" data-env="production">
+                            <div><strong>🚀 生产环境</strong></div>
+                            <div>Production</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="generate-btn" id="generateBtn">
+                    🚀 发送推送通知
+                </button>
+            </form>
+
+            <!-- 加载状态 -->
+            <div class="loading" id="loadingDiv">
+                <div class="spinner"></div>
+                <div>正在发送推送通知，请稍候...</div>
+            </div>
+
+            <!-- 结果显示 -->
+            <div class="result-output" id="resultOutput">
+                <div id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 文件转Base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    // 移除data:application/x-pkcs12;base64,前缀
+                    const base64 = reader.result.split(',')[1];
+                    resolve(base64);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // 显示结果
+        function showResult(success, content) {
+            const resultDiv = document.getElementById('resultOutput');
+            const contentDiv = document.getElementById('resultContent');
+            
+            resultDiv.className = `result-output ${success ? 'result-success' : 'result-error'}`;
+            contentDiv.innerHTML = content;
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 显示加载状态
+        function showLoading(show) {
+            const loadingDiv = document.getElementById('loadingDiv');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            if (show) {
+                loadingDiv.style.display = 'block';
+                generateBtn.disabled = true;
+                generateBtn.textContent = '正在发送...';
+            } else {
+                loadingDiv.style.display = 'none';
+                generateBtn.disabled = false;
+                generateBtn.textContent = '🚀 发送推送通知';
+            }
+        }
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 证书文件选择处理
+            document.getElementById('certFile').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const info = document.getElementById('certInfo');
+                if (file) {
+                    info.textContent = `已选择: ${file.name} (${(file.size/1024).toFixed(1)}KB)`;
+                    info.style.display = 'block';
+                } else {
+                    info.style.display = 'none';
+                }
+            });
+
+            // 环境切换
+            document.querySelectorAll('.env-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.env-option').forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // 优先级选择
+            document.querySelectorAll('.priority-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.priority-option').forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // 表单提交
+            document.getElementById('pushForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                sendPushNotification();
+            });
+        });
+
+        async function sendPushNotification() {
+            try {
+                showLoading(true);
+                
+                // 获取表单数据
+                const certFile = document.getElementById('certFile').files[0];
+                const certPassword = document.getElementById('certPassword').value;
+                const deviceToken = document.getElementById('deviceToken').value;
+                const jsonPayload = document.getElementById('jsonPayload').value;
+                const collapseId = document.getElementById('collapseId').value;
+                
+                const selectedPriority = parseInt(document.querySelector('.priority-option.active').dataset.priority);
+                const selectedEnv = document.querySelector('.env-option.active').dataset.env;
+
+                // 验证必填字段
+                if (!certFile || !deviceToken || !jsonPayload) {
+                    throw new Error('请填写所有必填字段！');
+                }
+
+                // 验证JSON格式
+                let payload;
+                try {
+                    payload = JSON.parse(jsonPayload);
+                } catch (e) {
+                    throw new Error('JSON格式错误，请检查！');
+                }
+
+                // 转换证书文件为Base64
+                const certData = await fileToBase64(certFile);
+
+                // 准备请求数据
+                const requestData = {
+                    cert_data: certData,
+                    cert_filename: certFile.name,
+                    cert_password: certPassword,
+                    device_token: deviceToken,
+                    payload: payload,
+                    priority: selectedPriority,
+                    environment: selectedEnv,
+                    collapse_id: collapseId || null
+                };
+
+                // 发送推送请求
+                const response = await fetch('/api/push', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 推送成功
+                    let content = `
+                        <div style="margin-bottom: 15px;"><strong>✅ 推送发送成功！</strong></div>
+                        <div class="result-info">
+                            <strong>推送详情：</strong><br>
+                            • 设备Token: ${result.push_params.device_token}<br>
+                            • 环境: ${result.push_params.environment}<br>
+                            • 优先级: ${result.push_params.priority}<br>
+                            ${result.push_params.collapse_id ? `• 折叠ID: ${result.push_params.collapse_id}<br>` : ''}
+                            • 发送时间: ${new Date(result.timestamp).toLocaleString()}<br>
+                            ${result.apns_id ? `• APNs ID: ${result.apns_id}` : ''}
+                        </div>
+                    `;
+                    
+                    if (result.cert_info) {
+                        content += `
+                            <div class="result-info">
+                                <strong>证书信息：</strong><br>
+                                • 证书名称: ${result.cert_info.subject}<br>
+                                • Topic: ${result.cert_info.topic}<br>
+                                • 过期时间: ${new Date(result.cert_info.expires).toLocaleString()}
+                            </div>
+                        `;
+                    }
+                    
+                    showResult(true, content);
+                } else {
+                    // 推送失败
+                    let content = `
+                        <div style="margin-bottom: 15px;"><strong>❌ 推送发送失败</strong></div>
+                        <div class="result-info">
+                            <strong>错误信息：</strong> ${result.error || '未知错误'}<br>
+                            <strong>状态码：</strong> ${result.status_code || 'N/A'}<br>
+                            <strong>时间：</strong> ${result.timestamp ? new Date(result.timestamp).toLocaleString() : '未知'}
+                        </div>
+                    `;
+                    
+                    if (result.response_body) {
+                        content += `
+                            <div class="result-info">
+                                <strong>详细错误：</strong><br>
+                                <pre style="background: rgba(0,0,0,0.1); padding: 10px; border-radius: 5px; font-size: 12px; overflow-x: auto;">${JSON.stringify(result.response_body, null, 2)}</pre>
+                            </div>
+                        `;
+                    }
+                    
+                    showResult(false, content);
+                }
+                
+            } catch (error) {
+                console.error('推送错误:', error);
+                showResult(false, `
+                    <div style="margin-bottom: 15px;"><strong>❌ 推送失败</strong></div>
+                    <div class="result-info">
+                        <strong>错误信息：</strong> ${error.message}
+                    </div>
+                `);
+            } finally {
+                showLoading(false);
+            }
+        }
+    </script>
+</body>
+</html> 
